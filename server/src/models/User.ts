@@ -1,8 +1,10 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IUser extends Document {
-  phone: string;
-  dob: Date;
+  phone?: string;
+  email?: string;
+  googleId?: string;
+  dob?: Date;
   role: 'worker' | 'company' | 'admin';
   name: string;
   photo?: string;
@@ -24,8 +26,10 @@ export interface IUser extends Document {
 
 const UserSchema: Schema = new Schema(
   {
-    phone: { type: String, required: true, unique: true, index: true },
-    dob: { type: Date, required: true },
+    phone: { type: String, sparse: true, unique: true, index: true },
+    email: { type: String, sparse: true, unique: true, index: true, lowercase: true, trim: true },
+    googleId: { type: String, sparse: true, unique: true, index: true },
+    dob: { type: Date },
     role: { type: String, enum: ['worker', 'company', 'admin'], default: 'worker' },
     name: { type: String, required: true },
     photo: { type: String, default: '' },

@@ -22,7 +22,12 @@ API.interceptors.request.use(
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isDemo =
+      useAuthStore.getState().user?._id?.startsWith('demo-') ||
+      useAuthStore.getState().token?.startsWith('demo_') ||
+      localStorage.getItem('wp_token')?.startsWith('demo_');
+
+    if (error.response && error.response.status === 401 && !isDemo) {
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);

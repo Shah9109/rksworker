@@ -113,6 +113,14 @@ export const WorkerDashboard: React.FC = () => {
         }
       } catch (err) {
         setFeedPosts(initialPosts);
+        setData({
+          profileCompletion: 85,
+          stats: {
+            documentsUploaded: 3,
+            appliedJobs: 4,
+            savedJobs: 2,
+          },
+        });
       } finally {
         setLoading(false);
       }

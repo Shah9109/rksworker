@@ -106,7 +106,7 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-bold text-base mb-4 flex items-center gap-2">
               <span className="w-1.5 h-4 bg-industrial-500 rounded-full"></span>
-              <span>{language === 'hi' ? 'संपर्क सहायता' : 'Contact Support'}</span>
+              <span>{language === 'hi' ? 'RKS Engineering संपर्क' : 'RKS Engineering Contact'}</span>
             </h4>
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-3">
@@ -114,8 +114,10 @@ export const Footer: React.FC = () => {
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-500 font-bold">24/7 Helpline</span>
-                  <span className="font-semibold text-white">+91 1800-123-WORK</span>
+                  <span className="block text-[11px] text-slate-500 font-bold">Call / WhatsApp</span>
+                  <a href="tel:+917587736346" className="font-semibold text-white hover:text-industrial-400 transition-colors">
+                    +91 7587736346
+                  </a>
                 </div>
               </li>
               <li className="flex items-center gap-3">
@@ -123,8 +125,10 @@ export const Footer: React.FC = () => {
                   <Mail className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-500 font-bold">Email Support</span>
-                  <span className="font-semibold text-white">support@workpower.in</span>
+                  <span className="block text-[11px] text-slate-500 font-bold">Official Email</span>
+                  <a href="mailto:rksengineering12@gmail.com" className="font-semibold text-white hover:text-industrial-400 transition-colors">
+                    rksengineering12@gmail.com
+                  </a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
@@ -132,8 +136,9 @@ export const Footer: React.FC = () => {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-500 font-bold">Headquarters</span>
-                  <span className="text-slate-300 text-xs">Industrial Belt, Korba / Bokaro / Jamshedpur, India</span>
+                  <span className="block text-[11px] text-slate-500 font-bold">Headquarters / Add</span>
+                  <span className="text-slate-300 text-xs block">Dubwaliya, Dist.- Gopalganj, Bihar – 841503</span>
+                  <span className="text-[11px] text-industrial-400 font-bold block mt-0.5">GSTIN: 10DBQPS9161E1ZF</span>
                 </div>
               </li>
             </ul>

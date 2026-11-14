@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Phone, Calendar, HardHat, ArrowRight, ShieldCheck, UserCheck, Building2, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
@@ -6,6 +6,12 @@ import { useUIStore } from '../../store/uiStore';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import API from '../../config/api';
+
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 export const LoginPage: React.FC = () => {
   const { language } = useUIStore();
@@ -51,10 +57,62 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const handleGoogleCredentialResponse = async (response: any) => {
+    try {
+      setLoading(true);
+      setError('');
+      const res = await API.post('/auth/google', { credential: response.credential, role: 'worker' });
+      if (res.data.success) {
+        setAuth(res.data.token, res.data.user, res.data.profile);
+        if (res.data.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (res.data.user.role === 'company') {
+          navigate('/company/dashboard');
+        } else {
+          navigate('/worker/dashboard');
+        }
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || (language === 'hi' ? 'गूगल लॉगिन विफल रहा' : 'Google sign-in failed'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '845986556720-jflj4h4vb768hfl4qca9st0d37g0lr0c.apps.googleusercontent.com';
+    const initGIS = () => {
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+        });
+
+        const btnContainer = document.getElementById('googleSignInBtn');
+        if (btnContainer) {
+          window.google.accounts.id.renderButton(btnContainer, {
+            theme: 'outline',
+            size: 'large',
+            width: 320,
+            text: 'continue_with',
+            shape: 'pill',
+          });
+        }
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initGIS();
+    } else {
+      const timer = setTimeout(initGIS, 600);
+      return () => clearTimeout(timer);
+    }
+  }, [language]);
+
   // Instant 1-Click Demo Login Handler
   const handleDemoLogin = (role: 'worker' | 'company' | 'admin') => {
-    const demoToken = 'demo_jwt_token_2026';
     if (role === 'worker') {
+      const demoToken = 'demo_token_worker_2026';
       const demoUser = {
         _id: 'demo-worker-1',
         name: 'राज कुमार (Raj Kumar)',
@@ -67,6 +125,7 @@ export const LoginPage: React.FC = () => {
       setAuth(demoToken, demoUser, { primarySkill: 'Welder (6G TIG)' });
       navigate('/worker/dashboard');
     } else if (role === 'company') {
+      const demoToken = 'demo_token_company_2026';
       const demoUser = {
         _id: 'demo-company-1',
         name: 'TATA Power Ltd',
@@ -78,6 +137,7 @@ export const LoginPage: React.FC = () => {
       setAuth(demoToken, demoUser, { companyName: 'TATA Power Projects Ltd' });
       navigate('/company/dashboard');
     } else if (role === 'admin') {
+      const demoToken = 'demo_token_admin_2026';
       const demoUser = {
         _id: 'demo-admin-1',
         name: 'Super Admin',
@@ -118,6 +178,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
+              type="button"
               onClick={() => handleDemoLogin('worker')}
               className="clay-btn-primary py-2.5 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5"
             >
@@ -126,6 +187,7 @@ export const LoginPage: React.FC = () => {
             </button>
 
             <button
+              type="button"
               onClick={() => handleDemoLogin('company')}
               className="clay-btn-secondary py-2.5 px-3 text-xs font-extrabold text-industrial-700 flex items-center justify-center gap-1.5"
             >
@@ -134,6 +196,7 @@ export const LoginPage: React.FC = () => {
             </button>
 
             <button
+              type="button"
               onClick={() => handleDemoLogin('admin')}
               className="py-2.5 px-3 text-xs font-extrabold bg-gradient-to-r from-rose-600 to-rose-700 text-white rounded-2xl shadow-md flex items-center justify-center gap-1.5"
             >
@@ -151,6 +214,20 @@ export const LoginPage: React.FC = () => {
               <span>{error}</span>
             </div>
           )}
+
+          {/* 🌐 Google One-Click Sign-In */}
+          <div className="mb-6 space-y-3">
+            <div className="flex justify-center w-full min-h-[44px]">
+              <div id="googleSignInBtn" className="flex justify-center"></div>
+            </div>
+            <div className="relative flex py-2 items-center">
+              <div className="flex-grow border-t border-slate-200"></div>
+              <span className="flex-shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                {language === 'hi' ? 'या मोबाइल नंबर से लॉगिन' : 'Or sign in with Phone'}
+              </span>
+              <div className="flex-grow border-t border-slate-200"></div>
+            </div>
+          </div>
 
           <form onSubmit={handleLogin} className="space-y-5">
             <Input

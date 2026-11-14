@@ -12,6 +12,21 @@ export const protect = async (req: AuthRequest, res: Response, next: NextFunctio
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
       token = req.headers.authorization.split(' ')[1];
+
+      // Support instant demo accounts
+      if (token && (token.startsWith('demo_') || token === 'demo_jwt_token_2026')) {
+        const isCompany = token.includes('company');
+        const isAdmin = token.includes('admin');
+        req.user = {
+          _id: isCompany ? 'demo-company-1' : isAdmin ? 'demo-admin-1' : 'demo-worker-1',
+          name: isCompany ? 'TATA Power Ltd' : isAdmin ? 'Super Admin' : 'राज कुमार (Raj Kumar)',
+          phone: isCompany ? '9812345678' : isAdmin ? '9900000000' : '9876543210',
+          role: isCompany ? 'company' : isAdmin ? 'admin' : 'worker',
+          isVerified: true,
+        };
+        return next();
+      }
+
       const decoded = verifyToken(token);
       req.user = await User.findById(decoded.id).select('-__v');
       

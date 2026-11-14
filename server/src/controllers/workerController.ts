@@ -25,6 +25,37 @@ const calculateProfileCompletion = (user: any, worker: any): number => {
 export const getWorkerDashboard = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const user = req.user;
+
+    // Return rich mock data for instant demo account
+    if (user._id?.startsWith('demo-')) {
+      res.status(200).json({
+        success: true,
+        profileCompletion: 85,
+        stats: {
+          documentsUploaded: 3,
+          appliedJobs: 4,
+          savedJobs: 2,
+        },
+        matchingJobs: [
+          {
+            _id: 'demo-job-1',
+            title: '6G Pipe Welder (TIG & ARC)',
+            salary: '₹22,000 - ₹28,000 / month',
+            location: { city: 'Jamshedpur', state: 'Jharkhand' },
+            companyId: { companyName: 'TATA Power Projects Ltd' },
+          },
+          {
+            _id: 'demo-job-2',
+            title: 'Structural Steel Fabricator',
+            salary: '₹20,000 - ₹25,000 / month',
+            location: { city: 'Korba', state: 'Chhattisgarh' },
+            companyId: { companyName: 'NTPC Thermal Power' },
+          },
+        ],
+      });
+      return;
+    }
+
     const worker = await Worker.findOne({ userId: user._id });
 
     if (!worker) {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { HardHat, Check, ArrowRight, ArrowLeft, Upload, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
@@ -71,7 +71,13 @@ export const RegisterPage: React.FC = () => {
       const res = await API.post('/auth/register-worker', formData);
       if (res.data.success) {
         setAuth(res.data.token, res.data.user, res.data.profile);
-        navigate('/worker/dashboard');
+        if (res.data.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (res.data.user.role === 'company') {
+          navigate('/company/dashboard');
+        } else {
+          navigate('/worker/dashboard');
+        }
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Registration failed. Try again.');
@@ -79,6 +85,58 @@ export const RegisterPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  const handleGoogleRegister = async (response: any) => {
+    try {
+      setLoading(true);
+      setError('');
+      const res = await API.post('/auth/google', { credential: response.credential, role: 'worker' });
+      if (res.data.success) {
+        setAuth(res.data.token, res.data.user, res.data.profile);
+        if (res.data.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (res.data.user.role === 'company') {
+          navigate('/company/dashboard');
+        } else {
+          navigate('/worker/dashboard');
+        }
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || (language === 'hi' ? 'गूगल पंजीकरण विफल रहा' : 'Google registration failed'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '845986556720-jflj4h4vb768hfl4qca9st0d37g0lr0c.apps.googleusercontent.com';
+    const initGIS = () => {
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleRegister,
+        });
+
+        const btnContainer = document.getElementById('googleRegisterBtn');
+        if (btnContainer) {
+          window.google.accounts.id.renderButton(btnContainer, {
+            theme: 'outline',
+            size: 'large',
+            width: 320,
+            text: 'signup_with',
+            shape: 'pill',
+          });
+        }
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initGIS();
+    } else {
+      const timer = setTimeout(initGIS, 600);
+      return () => clearTimeout(timer);
+    }
+  }, [step, language]);
 
   return (
     <div className="min-h-screen bg-[#f8f6f2] flex flex-col justify-center py-10 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -130,6 +188,23 @@ export const RegisterPage: React.FC = () => {
             {/* Step 1: Personal Info */}
             {step === 1 && (
               <div className="space-y-4">
+                {/* 🌐 Google One-Click Quick Registration */}
+                <div className="p-4 mb-2 bg-gradient-to-br from-industrial-50 to-amber-50/50 rounded-2xl border border-industrial-200/60 text-center space-y-2.5">
+                  <span className="text-xs font-bold text-industrial-800 uppercase tracking-wider block">
+                    ⚡ 1-Click Fast Registration (1-क्लिक तुरंत पंजीकरण)
+                  </span>
+                  <div className="flex justify-center w-full min-h-[44px]">
+                    <div id="googleRegisterBtn" className="flex justify-center"></div>
+                  </div>
+                  <div className="relative flex py-1 items-center">
+                    <div className="flex-grow border-t border-slate-200"></div>
+                    <span className="flex-shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {language === 'hi' ? 'या फॉर्म भरें' : 'Or fill manual form'}
+                    </span>
+                    <div className="flex-grow border-t border-slate-200"></div>
+                  </div>
+                </div>
+
                 <Input
                   label={language === 'hi' ? 'पूरा नाम (Full Name)' : 'Full Name'}
                   placeholder="उदा. राज कुमार"
